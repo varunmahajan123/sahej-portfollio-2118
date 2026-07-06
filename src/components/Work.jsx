@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { WordReveal, FadeUp, Rule } from '../lib/anim'
 
@@ -129,6 +129,7 @@ function VideoPreview({ project }) {
   )
 }
 
+/* ── Desktop Card (unchanged) ───────────────────────────────── */
 function Card({ project }) {
   const isReel = project.type === 'video'
   const isPdf = project.type === 'pdf'
@@ -176,16 +177,150 @@ function Card({ project }) {
   )
 }
 
+/* ── Mobile Carousel Card (glassmorphism) ───────────────────── */
+function CarouselCard({ project, isActive }) {
+  const isReel = project.type === 'video'
+  const isPdf = project.type === 'pdf'
+  const Wrapper = isPdf ? 'a' : 'div'
+  const wrapperProps = isPdf
+    ? { href: project.href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${project.title} (opens PDF)` }
+    : {}
+
+  /* Short title for carousel scanability */
+  const shortTitle = project.title.length > 45
+    ? project.title.slice(0, 42) + '…'
+    : project.title
+
+  return (
+    <article
+      className={`work-carousel-card glass-card group relative overflow-hidden rounded-2xl transition-all duration-500 ${
+        isActive ? 'scale-100 opacity-100' : 'scale-[0.93] opacity-60'
+      }`}
+      data-carousel-card
+    >
+      <Wrapper {...wrapperProps} className="block">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-t-2xl">
+          {project.type === 'image' && <ResponsiveImg base={project.base} alt={project.title} />}
+          {isPdf && <ResponsiveImg base={project.base} alt={project.title} />}
+          {isReel && <VideoPreview project={project} />}
+
+          {/* Scrim */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plum-950/90 via-plum-950/20 to-transparent" />
+        </div>
+
+        {/* Caption bar */}
+        <div className="px-4 py-3">
+          <p className="text-[0.6rem] font-semibold uppercase tracking-eyebrow text-mauve">
+            {project.category}
+            {isPdf && ' · PDF'}
+          </p>
+          <h3 className="mt-1 font-display text-sm font-medium leading-snug text-parchment">
+            {shortTitle}
+          </h3>
+        </div>
+      </Wrapper>
+    </article>
+  )
+}
+
+/* ── Dot Indicator ──────────────────────────────────────────── */
+function DotIndicator({ total, activeIndex }) {
+  return (
+    <div className="carousel-dots" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          className={`carousel-dot ${i === activeIndex ? 'active' : ''}`}
+        />
+      ))}
+    </div>
+  )
+}
+
+/* ── Mobile Carousel (horizontal swipe, scroll-snap) ────────── */
+function MobileCarousel({ items }) {
+  const scrollRef = useRef(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  /* IntersectionObserver to detect which card is centered */
+  const setupObserver = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) return () => {}
+
+    const cards = el.querySelectorAll('[data-carousel-card]')
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Array.from(cards).indexOf(entry.target)
+            if (idx >= 0) setActiveIndex(idx)
+          }
+        })
+      },
+      {
+        root: el,
+        rootMargin: '0px -40%',
+        threshold: 0,
+      },
+    )
+    cards.forEach((card) => io.observe(card))
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const cleanup = setupObserver()
+    return cleanup
+  }, [setupObserver, items])
+
+  return (
+    <div>
+      <div ref={scrollRef} className="work-carousel">
+        {items.map((p, i) => (
+          <CarouselCard key={p.id} project={p} isActive={i === activeIndex} />
+        ))}
+      </div>
+      <DotIndicator total={items.length} activeIndex={activeIndex} />
+    </div>
+  )
+}
+
+/* ── Filter Tabs (shared between mobile & desktop) ──────────── */
+function FilterTabs({ filters: f, active, setActive }) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Filter work by type"
+      className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0"
+    >
+      {f.map((tab) => (
+        <button
+          key={tab}
+          role="tab"
+          aria-selected={active === tab}
+          onClick={() => setActive(tab)}
+          className={`min-h-[44px] shrink-0 rounded-full border px-5 text-sm font-medium transition-colors ${
+            active === tab
+              ? 'border-lilac bg-lilac text-plum-950'
+              : 'border-wisteria/30 text-parchment-dim hover:border-wisteria hover:text-parchment'
+          }`}
+        >
+          {tab}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function Work() {
   const [active, setActive] = useState('All')
   const visible = active === 'All' ? projects : projects.filter((p) => p.category === active)
 
   return (
-    <section id="work" className="mx-auto max-w-page px-5 py-20 sm:px-8 sm:py-28">
+    <section id="work" className="mx-auto max-w-page px-5 py-20 sm:px-8 sm:py-28 lg:px-5">
       {/* Desktop: the heading column pins while the gallery scrolls past —
           the section's cinematic beat. Mobile: natural vertical flow. */}
       <div className="items-start gap-12 lg:grid lg:grid-cols-[1fr_1.55fr]">
-        <div className="mb-10 lg:sticky lg:top-24 lg:mb-0">
+        <div className="mb-8 lg:sticky lg:top-24 lg:mb-0">
           <p className="eyebrow mb-5">Selected work</p>
           <WordReveal
             as="h2"
@@ -197,26 +332,8 @@ export default function Work() {
           <Rule className="mt-7 w-3/4" />
 
           {/* Filters — 44px+ targets; grid re-flows with a spring, no hard cut */}
-          <div
-            role="tablist"
-            aria-label="Filter work by type"
-            className="-mx-5 mt-7 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0"
-          >
-            {filters.map((f) => (
-              <button
-                key={f}
-                role="tab"
-                aria-selected={active === f}
-                onClick={() => setActive(f)}
-                className={`min-h-[44px] shrink-0 rounded-full border px-5 text-sm font-medium transition-colors ${
-                  active === f
-                    ? 'border-lilac bg-lilac text-plum-950'
-                    : 'border-wisteria/30 text-parchment-dim hover:border-wisteria hover:text-parchment'
-                }`}
-              >
-                {f}
-              </button>
-            ))}
+          <div className="mt-7">
+            <FilterTabs filters={filters} active={active} setActive={setActive} />
           </div>
 
           <FadeUp as="p" className="mt-8 hidden max-w-xs text-sm leading-relaxed text-parchment-faint lg:block">
@@ -225,7 +342,13 @@ export default function Work() {
           </FadeUp>
         </div>
 
-        <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+        {/* ── Mobile: horizontal glass carousel ── */}
+        <div className="lg:hidden -mx-5 sm:-mx-8">
+          <MobileCarousel items={visible} />
+        </div>
+
+        {/* ── Desktop: masonry grid (unchanged) ── */}
+        <motion.div layout className="hidden lg:grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           <AnimatePresence mode="popLayout">
             {visible.map((p) => (
               <Card key={p.id} project={p} />

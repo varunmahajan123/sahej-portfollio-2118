@@ -5,7 +5,8 @@ import { gsap, prefersReducedMotion, isFinePointer } from '../lib/gsap'
 
 /* Hero choreography: once the loader lifts, headline lines rise from
    behind masks, then eyebrow → subtext → CTAs → portrait stagger in.
-   On desktop the glow orb and portrait drift gently with the mouse. */
+   On desktop the glow orb and portrait drift gently with the mouse.
+   On mobile the photo renders as a compact circle beside the intro text. */
 export default function Hero({ ready }) {
   const root = useRef(null)
   const orbRef = useRef(null)
@@ -53,6 +54,31 @@ export default function Hero({ ready }) {
     return () => window.removeEventListener('mousemove', onMove)
   }, [])
 
+  /* Shared image element */
+  const portrait = (
+    <img
+      src="/assets/sahej.jpg"
+      alt="Sahej Kaur, digital marketer and designer, smiling in a black blazer"
+      width="416"
+      height="520"
+      loading="eager"
+      fetchpriority="high"
+      className="absolute inset-0 h-full w-full object-cover object-top"
+      onError={(e) => (e.currentTarget.style.display = 'none')}
+    />
+  )
+
+  /* SK monogram fallback */
+  const monogram = (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 grid place-items-center font-display text-5xl italic text-wisteria/40 lg:text-5xl"
+      style={{ fontSize: 'clamp(1.2rem, 4vw, 3rem)' }}
+    >
+      SK
+    </div>
+  )
+
   return (
     <section ref={root} id="top" className="relative overflow-hidden">
       {/* Single light source: pink-magenta glow that follows the mouse */}
@@ -62,13 +88,69 @@ export default function Hero({ ready }) {
         className="glow absolute -left-40 -top-24 h-[34rem] w-[34rem] rounded-full will-change-transform sm:-left-24"
       />
 
-      <div className="relative mx-auto grid max-w-page grid-cols-1 items-end gap-12 px-5 pb-16 pt-28 sm:px-8 sm:pt-36 lg:grid-cols-[1.6fr_1fr] lg:pb-24">
-        <div>
-          <p data-hero-fade className="eyebrow mb-6">
+      <div className="relative mx-auto max-w-page px-5 pb-16 pt-28 sm:px-8 sm:pt-36 lg:pb-24">
+        {/* ── Desktop layout (lg+): two-column with tilted card ── */}
+        <div className="hidden lg:grid lg:grid-cols-[1.6fr_1fr] lg:items-end lg:gap-12">
+          <div>
+            <p data-hero-fade className="eyebrow mb-6">
+              Digital Marketer · Graphic Design · Content Creation
+            </p>
+
+            <h1 className="font-display text-7xl font-medium leading-[1.06] tracking-headline text-parchment">
+              <span className="block overflow-hidden pb-1">
+                <span data-hero-line className="block will-change-transform">
+                  Design that makes
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-1">
+                <span data-hero-line className="block will-change-transform">
+                  brands worth a{' '}
+                  <em className="font-display font-medium italic text-lilac">second look.</em>
+                </span>
+              </span>
+            </h1>
+
+            <p
+              data-hero-fade
+              className="mt-7 max-w-md text-lg leading-relaxed text-parchment-dim"
+            >
+              I create reels, social creatives, websites, and presentations for
+              startups, companies, and professionals — strategy first, designed to
+              convert.
+            </p>
+
+            <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-5">
+              <MagneticButton href={CONTACT_FORM_URL} data-cursor="Go">
+                Let&rsquo;s work together
+              </MagneticButton>
+              <a
+                href="#work"
+                className="inline-flex min-h-[48px] items-center text-sm font-medium text-lilac underline decoration-wisteria/40 underline-offset-8 transition-colors hover:text-parchment"
+              >
+                See the work
+              </a>
+            </div>
+          </div>
+
+          {/* Portrait: small, tilted, secondary — trust, not spectacle. */}
+          <figure ref={cardRef} className="justify-self-end will-change-transform">
+            <div className="relative aspect-[4/5] w-52 overflow-hidden rounded-[1.4rem] border border-wisteria/25 bg-gradient-to-br from-plum-600 to-plum-800 shadow-[0_24px_60px_-20px_rgba(30,10,60,0.7)]">
+              {monogram}
+              {portrait}
+            </div>
+            <figcaption className="mt-3 pl-1 text-xs text-parchment-faint">
+              Sahej Kaur — New Delhi
+            </figcaption>
+          </figure>
+        </div>
+
+        {/* ── Mobile layout (< lg): compact with inline circle photo ── */}
+        <div className="lg:hidden">
+          <p data-hero-fade className="eyebrow mb-5">
             Digital Marketer · Graphic Design · Content Creation
           </p>
 
-          <h1 className="font-display text-[2.6rem] font-medium leading-[1.06] tracking-headline text-parchment sm:text-6xl lg:text-7xl">
+          <h1 className="font-display text-[2.6rem] font-medium leading-[1.06] tracking-headline text-parchment sm:text-6xl">
             <span className="block overflow-hidden pb-1">
               <span data-hero-line className="block will-change-transform">
                 Design that makes
@@ -82,16 +164,31 @@ export default function Hero({ ready }) {
             </span>
           </h1>
 
-          <p
-            data-hero-fade
-            className="mt-7 max-w-md text-base leading-relaxed text-parchment-dim sm:text-lg"
-          >
-            I create reels, social creatives, websites, and presentations for
-            startups, companies, and professionals — strategy first, designed to
-            convert.
-          </p>
+          {/* Intro text + circular photo side-by-side */}
+          <div data-hero-fade className="mt-6 flex items-start gap-4 sm:gap-6">
+            <p className="flex-1 text-base leading-relaxed text-parchment-dim sm:text-lg">
+              I create reels, social creatives, websites, and presentations for
+              startups, companies, and professionals — strategy first, designed to
+              convert.
+            </p>
 
-          <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-5">
+            {/* Circular portrait with animated gradient ring */}
+            <figure className="shrink-0 -mt-1">
+              <div className="hero-photo-ring relative h-20 w-20 sm:h-24 sm:w-24">
+                <div className="relative h-full w-full overflow-hidden rounded-full bg-gradient-to-br from-plum-600 to-plum-800">
+                  {monogram}
+                  {portrait}
+                </div>
+              </div>
+              <figcaption className="mt-2 text-center text-[0.6rem] leading-tight text-parchment-faint sm:text-[0.65rem]">
+                Sahej Kaur
+                <br />
+                New Delhi
+              </figcaption>
+            </figure>
+          </div>
+
+          <div data-hero-fade className="mt-7 flex flex-wrap items-center gap-4 sm:gap-5">
             <MagneticButton href={CONTACT_FORM_URL} data-cursor="Go">
               Let&rsquo;s work together
             </MagneticButton>
@@ -103,33 +200,6 @@ export default function Hero({ ready }) {
             </a>
           </div>
         </div>
-
-        {/* Portrait: small, tilted, secondary — trust, not spectacle.
-            DROP THE REAL PHOTO AT public/assets/sahej.jpg */}
-        <figure ref={cardRef} className="justify-self-start will-change-transform lg:justify-self-end">
-          <div className="relative aspect-[4/5] w-44 overflow-hidden rounded-[1.4rem] border border-wisteria/25 bg-gradient-to-br from-plum-600 to-plum-800 shadow-[0_24px_60px_-20px_rgba(30,10,60,0.7)] sm:w-52">
-            {/* Monogram shows only until the real photo is dropped in */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 grid place-items-center font-display text-5xl italic text-wisteria/40"
-            >
-              SK
-            </div>
-            <img
-              src="/assets/sahej.jpg"
-              alt="Sahej Kaur, digital marketer and designer, smiling in a black blazer"
-              width="416"
-              height="520"
-              loading="eager"
-              fetchpriority="high"
-              className="absolute inset-0 h-full w-full object-cover object-top"
-              onError={(e) => (e.currentTarget.style.display = 'none')}
-            />
-          </div>
-          <figcaption className="mt-3 pl-1 text-xs text-parchment-faint">
-            Sahej Kaur — New Delhi
-          </figcaption>
-        </figure>
       </div>
     </section>
   )

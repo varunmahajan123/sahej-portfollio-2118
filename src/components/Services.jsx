@@ -38,7 +38,7 @@ export default function Services() {
           <Rule className="mt-7 w-1/2" />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5">
           {services.map((s, i) => (
             <motion.div
               key={s.title}
@@ -46,12 +46,12 @@ export default function Services() {
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={viewportOnce}
               transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-2xl border border-wisteria/15 bg-plum-800/60 p-6 transition-all duration-500 hover:-translate-y-1 hover:border-wisteria/45 hover:shadow-[0_24px_60px_-20px_rgba(192,38,211,0.4)] sm:p-8"
+              className="rounded-2xl border border-wisteria/15 bg-plum-800/60 p-4 transition-all duration-500 hover:-translate-y-1 hover:border-wisteria/45 hover:shadow-[0_24px_60px_-20px_rgba(192,38,211,0.4)] sm:p-6 lg:p-8"
             >
-              <h3 className="font-display text-xl font-medium text-parchment sm:text-2xl">
+              <h3 className="font-display text-lg font-medium text-parchment sm:text-xl lg:text-2xl">
                 {s.title}
               </h3>
-              <p className="mt-3 text-[0.95rem] leading-relaxed text-parchment-dim">
+              <p className="mt-2 text-[0.82rem] leading-relaxed text-parchment-dim sm:mt-3 sm:text-[0.95rem]">
                 {s.body}
               </p>
             </motion.div>
