@@ -1,51 +1,42 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { WordReveal, FadeUp, Rule } from '../lib/anim'
 
 /* ─────────────────────────────────────────────────────────────
-   REPLACE THESE WITH REAL PROJECTS.
-
-   1. Drop images into public/assets/work/ named work-1.jpg …
-      work-8.jpg (JPG/WebP, ≤300 KB each). A card automatically
-      shows the photo instead of its gradient tile.
-   2. For a video/reel: export a poster frame as the card's
-      work-N.jpg — every "Reels" card already renders a play
-      affordance on top. To link out, set `href` to the reel URL.
-   3. Retitle cards below; `size` controls the bento shape
-      ("tall" = 3:4 reels, "wide" = spans 2 cols, "square").
+   Real client work. Every asset lives in /assets/work/opt/ as
+   pre-compressed WebP (with JPEG fallback) or muted, faststart
+   H.264 previews — originals stay out of the bundle.
+   - type 'image': <picture> with 480/960w WebP srcset
+   - type 'video': poster-only until hover (desktop) / tap (touch)
+   - type 'pdf':   cover tile linking to the deck
    ───────────────────────────────────────────────────────────── */
+const A = '/assets/work/opt'
+
 const projects = [
-  { id: 1, title: 'Launch reel — D2C skincare', category: 'Reels', img: '/assets/work/work-1.jpg', size: 'tall', href: null },
-  { id: 2, title: 'Campaign creatives — fintech startup', category: 'Static Designs', img: '/assets/work/work-2.jpg', size: 'square', href: null },
-  { id: 3, title: 'Marketing site — SaaS platform', category: 'Website Designs', img: '/assets/work/work-3.jpg', size: 'wide', href: null },
-  { id: 4, title: 'Investor deck — seed round', category: 'Presentation Designs', img: '/assets/work/work-4.jpg', size: 'square', href: null },
-  { id: 5, title: 'Festive series — café brand', category: 'Static Designs', img: '/assets/work/work-5.jpg', size: 'tall', href: null },
-  { id: 6, title: 'Product explainer reel', category: 'Reels', img: '/assets/work/work-6.jpg', size: 'square', href: null },
-  { id: 7, title: 'Portfolio site — architect', category: 'Website Designs', img: '/assets/work/work-7.jpg', size: 'square', href: null },
-  { id: 8, title: 'Sales deck — consulting firm', category: 'Presentation Designs', img: '/assets/work/work-8.jpg', size: 'wide', href: null },
+  // Reels
+  { id: 1, title: 'Sports Day film — march-past & event highlights', category: 'Reels', type: 'video', src: `${A}/reel-sportsday.mp4`, poster: `${A}/poster-sportsday.jpg`, size: 'tall' },
+  { id: 2, title: 'Navratri dandiya reel — school festive series', category: 'Reels', type: 'video', src: `${A}/reel-festive.mp4`, poster: `${A}/poster-festive.jpg`, size: 'tall' },
+  { id: 3, title: 'Admissions Open — animated announcement reel', category: 'Reels', type: 'video', src: `${A}/reel-admissions.mp4`, poster: `${A}/poster-final.jpg`, size: 'tall' },
+  { id: 4, title: 'Campus life reel — kindergarten activity day', category: 'Reels', type: 'video', src: `${A}/reel-campus.mp4`, poster: `${A}/poster-heading.jpg`, size: 'tall' },
+  { id: 5, title: 'Event recap motion post — Doon International School', category: 'Reels', type: 'video', src: `${A}/reel-doon-square.mp4`, poster: `${A}/poster-square.jpg`, size: 'square' },
+  { id: 6, title: 'Cinematic logo outro — brand end-card animation', category: 'Reels', type: 'video', src: `${A}/reel-endcard.mp4`, poster: `${A}/poster-endcard-960.jpg`, size: 'square' },
+  // Static designs
+  { id: 7, title: 'Dandiya Night — festive event invitation', category: 'Static Designs', type: 'image', base: `${A}/dandiya-invite`, size: 'tall' },
+  { id: 8, title: 'Class X results — congratulations post', category: 'Static Designs', type: 'image', base: `${A}/class-x-results`, size: 'square' },
+  { id: 9, title: 'Admissions campaign story — Narayana e-Techno School', category: 'Static Designs', type: 'image', base: `${A}/narayana-admissions`, size: 'tall' },
+  { id: 10, title: 'Article promo post — SPARC, Hansraj College', category: 'Static Designs', type: 'image', base: `${A}/sparc-actuarial`, size: 'square' },
+  { id: 11, title: "Mothers' Day celebration — invitation creative", category: 'Static Designs', type: 'image', base: `${A}/mothers-day`, size: 'tall' },
+  { id: 12, title: 'Dandiya Night glimpses — Instagram story', category: 'Static Designs', type: 'image', base: `${A}/dandiya-glimpses`, size: 'tall' },
+  { id: 13, title: "Teachers' Day invite — Doon International School", category: 'Static Designs', type: 'image', base: `${A}/teachers-day`, size: 'square' },
+  // Presentation designs
+  { id: 14, title: 'Zepto retention strategy — marketing case deck', category: 'Presentation Designs', type: 'pdf', base: `${A}/deck-quirko`, href: `${A}/deck-zepto-marketing.pdf`, size: 'wide' },
+  { id: 15, title: 'SafeStatement pitch deck — Eclipse 6.0 hackathon', category: 'Presentation Designs', type: 'pdf', base: `${A}/deck-wizards`, href: `${A}/deck-safestatement.pdf`, size: 'wide' },
 ]
 
-const filters = ['All', 'Reels', 'Static Designs', 'Website Designs', 'Presentation Designs']
-
-/* Gradient-mesh tile per category: layered radial washes so empty
-   cards read as art direction, never as missing content. */
-const mesh = {
-  'Reels':
-    'radial-gradient(110% 90% at 12% 8%, rgba(244,114,182,0.5) 0%, transparent 55%), radial-gradient(100% 80% at 88% 18%, rgba(124,58,237,0.65) 0%, transparent 60%), radial-gradient(130% 110% at 70% 100%, rgba(46,16,101,0.95) 0%, transparent 75%), linear-gradient(160deg, #5B21B6 0%, #3B1690 100%)',
-  'Static Designs':
-    'radial-gradient(110% 90% at 85% 10%, rgba(249,168,212,0.4) 0%, transparent 55%), radial-gradient(120% 90% at 10% 85%, rgba(109,40,217,0.7) 0%, transparent 65%), linear-gradient(200deg, #6D28D9 0%, #3B1690 90%)',
-  'Website Designs':
-    'radial-gradient(120% 90% at 15% 15%, rgba(167,139,250,0.45) 0%, transparent 60%), radial-gradient(110% 90% at 90% 90%, rgba(244,114,182,0.3) 0%, transparent 55%), linear-gradient(150deg, #4C1D95 0%, #2E1065 100%)',
-  'Presentation Designs':
-    'radial-gradient(100% 80% at 80% 5%, rgba(196,181,253,0.4) 0%, transparent 55%), radial-gradient(130% 100% at 20% 100%, rgba(192,38,211,0.35) 0%, transparent 65%), linear-gradient(170deg, #5B21B6 0%, #312E81 100%)',
-}
-
-const watermark = {
-  'Reels': 'Reel',
-  'Static Designs': 'Social',
-  'Website Designs': 'Web',
-  'Presentation Designs': 'Deck',
-}
+/* Tabs derive from real content, so a category with no assets
+   (e.g. Website Designs, for now) simply never renders a tab. */
+const filters = ['All', ...['Reels', 'Static Designs', 'Website Designs', 'Presentation Designs']
+  .filter((c) => projects.some((p) => p.category === c))]
 
 const sizeClass = {
   tall: 'sm:row-span-2 aspect-[3/4]',
@@ -53,8 +44,99 @@ const sizeClass = {
   square: 'aspect-[4/3]',
 }
 
+/* One preview at a time: playing a card pauses whichever played last */
+let currentVideo = null
+
+function ResponsiveImg({ base, alt }) {
+  return (
+    <picture>
+      <source
+        type="image/webp"
+        srcSet={`${base}-480.webp 480w, ${base}-960.webp 960w`}
+        sizes="(min-width: 640px) 45vw, 92vw"
+      />
+      <img
+        src={`${base}-960.jpg`}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+      />
+    </picture>
+  )
+}
+
+function VideoPreview({ project }) {
+  const ref = useRef(null)
+  const [playing, setPlaying] = useState(false)
+
+  const play = () => {
+    const v = ref.current
+    if (!v) return
+    if (currentVideo && currentVideo !== v) currentVideo.pause()
+    currentVideo = v
+    v.play().then(() => setPlaying(true)).catch(() => {})
+  }
+  const stop = () => {
+    ref.current?.pause()
+    setPlaying(false)
+  }
+
+  /* Off-screen safety net: a tapped video pauses once scrolled away */
+  useEffect(() => {
+    if (!playing || !ref.current) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) stop()
+      },
+      { threshold: 0.2 },
+    )
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [playing])
+
+  const hoverable = () => window.matchMedia('(hover: hover)').matches
+
+  return (
+    <div
+      className="absolute inset-0"
+      onMouseEnter={() => hoverable() && play()}
+      onMouseLeave={() => hoverable() && stop()}
+      onClick={() => {
+        if (hoverable()) return
+        playing ? stop() : play()
+      }}
+    >
+      {/* preload="none" + poster: zero video bytes until intent */}
+      <video
+        ref={ref}
+        src={project.src}
+        poster={project.poster}
+        preload="none"
+        muted
+        loop
+        playsInline
+        onPause={() => setPlaying(false)}
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+      />
+      <span
+        aria-hidden="true"
+        className={`absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-white/10 backdrop-blur-sm transition-all duration-500 group-hover:scale-110 ${playing ? 'opacity-0' : 'opacity-100'}`}
+      >
+        <span className="ml-1 inline-block border-y-[7px] border-l-[11px] border-y-transparent border-l-white/90" />
+      </span>
+    </div>
+  )
+}
+
 function Card({ project }) {
-  const isReel = project.category === 'Reels'
+  const isReel = project.type === 'video'
+  const isPdf = project.type === 'pdf'
+  const Wrapper = isPdf ? 'a' : 'div'
+  const wrapperProps = isPdf
+    ? { href: project.href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${project.title} (opens PDF)` }
+    : {}
+
   return (
     <motion.article
       layout
@@ -63,53 +145,33 @@ function Card({ project }) {
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ type: 'spring', stiffness: 170, damping: 24 }}
       data-cursor={isReel ? 'Play' : 'View'}
-      className={`tile-pattern group relative overflow-hidden rounded-2xl border border-wisteria/20 transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-1 hover:border-wisteria/50 hover:shadow-[0_28px_70px_-18px_rgba(192,38,211,0.45)] ${sizeClass[project.size]}`}
-      style={{ background: mesh[project.category] }}
+      className={`tile-pattern group relative overflow-hidden rounded-2xl border border-wisteria/20 bg-plum-950 transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-1 hover:border-wisteria/50 hover:shadow-[0_28px_70px_-18px_rgba(192,38,211,0.45)] ${sizeClass[project.size]}`}
     >
-      {/* Oversized italic watermark keeps tiles alive pre-images */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-3 bottom-6 select-none font-display text-[5.5rem] italic leading-none text-white/[0.07] transition-transform duration-700 group-hover:-translate-x-2 sm:text-[7rem]"
-      >
-        {watermark[project.category]}
-      </span>
+      <Wrapper {...wrapperProps} className="absolute inset-0 block">
+        {project.type === 'image' && <ResponsiveImg base={project.base} alt={project.title} />}
+        {isPdf && <ResponsiveImg base={project.base} alt={project.title} />}
+        {isReel && <VideoPreview project={project} />}
 
-      {/* Real project image replaces the mesh automatically */}
-      <img
-        src={project.img}
-        alt={project.title}
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-        onError={(e) => (e.currentTarget.style.display = 'none')}
-      />
-
-      {isReel && (
-        <span
-          aria-hidden="true"
-          className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-white/10 backdrop-blur-sm transition-transform duration-500 group-hover:scale-110"
-        >
-          <span className="ml-1 inline-block border-y-[7px] border-l-[11px] border-y-transparent border-l-white/90" />
-        </span>
-      )}
-
-      {/* Legibility scrim + meta; title lifts on hover */}
-      <div className="absolute inset-0 bg-gradient-to-t from-plum-950/85 via-transparent to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 transition-transform duration-500 group-hover:-translate-y-1 sm:p-5">
-        <div>
-          <p className="text-[0.65rem] font-semibold uppercase tracking-eyebrow text-mauve">
-            {project.category}
-          </p>
-          <h3 className="mt-1.5 font-display text-base font-medium leading-snug text-parchment sm:text-lg">
-            {project.title}
-          </h3>
+        {/* Legibility scrim + meta; title lifts on hover */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plum-950/85 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 transition-transform duration-500 group-hover:-translate-y-1 sm:p-5">
+          <div>
+            <p className="text-[0.65rem] font-semibold uppercase tracking-eyebrow text-mauve">
+              {project.category}
+              {isPdf && ' · PDF'}
+            </p>
+            <h3 className="mt-1.5 font-display text-base font-medium leading-snug text-parchment sm:text-lg">
+              {project.title}
+            </h3>
+          </div>
+          <span
+            aria-hidden="true"
+            className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-wisteria/40 text-lilac opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:bg-lilac group-hover:text-plum-950"
+          >
+            ↗
+          </span>
         </div>
-        <span
-          aria-hidden="true"
-          className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-wisteria/40 text-lilac opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:bg-lilac group-hover:text-plum-950"
-        >
-          ↗
-        </span>
-      </div>
+      </Wrapper>
     </motion.article>
   )
 }
@@ -158,8 +220,8 @@ export default function Work() {
           </div>
 
           <FadeUp as="p" className="mt-8 hidden max-w-xs text-sm leading-relaxed text-parchment-faint lg:block">
-            {visible.length} projects · reels, social campaigns, websites, and
-            decks for startups and professionals.
+            {visible.length} projects · reels, festive campaigns, event creatives, and
+            competition decks for schools, brands, and student teams.
           </FadeUp>
         </div>
 

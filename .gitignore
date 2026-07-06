@@ -2,3 +2,6 @@ node_modules
 dist
 .DS_Store
 *.local
+
+# Raw work assets (originals; optimized copies live in public/assets/work/opt)
+assets-src/
