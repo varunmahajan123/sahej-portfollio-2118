@@ -5,7 +5,7 @@ const variants = {
   /* Pink→magenta gradient pill from the brand banner */
   primary:
     'cta-gradient inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 py-3.5 font-sans text-[0.95rem] font-semibold',
-  /* Quiet outline twin for secondary actions (Call, WhatsApp) */
+  /* Quiet outline twin for secondary actions */
   ghost:
     'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-wisteria/50 px-7 py-3.5 font-sans text-[0.95rem] font-semibold text-lilac transition-colors duration-300 hover:border-lilac hover:text-parchment',
 }

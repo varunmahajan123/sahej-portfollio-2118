@@ -14,23 +14,23 @@ const A = '/assets/work/opt'
 
 const projects = [
   // Reels
-  { id: 1, title: 'Sports Day film — march-past & event highlights', category: 'Reels', type: 'video', src: `${A}/reel-sportsday.mp4`, poster: `${A}/poster-sportsday.jpg`, size: 'tall' },
-  { id: 2, title: 'Navratri dandiya reel — school festive series', category: 'Reels', type: 'video', src: `${A}/reel-festive.mp4`, poster: `${A}/poster-festive.jpg`, size: 'tall' },
-  { id: 3, title: 'Admissions Open — animated announcement reel', category: 'Reels', type: 'video', src: `${A}/reel-admissions.mp4`, poster: `${A}/poster-final.jpg`, size: 'tall' },
-  { id: 4, title: 'Campus life reel — kindergarten activity day', category: 'Reels', type: 'video', src: `${A}/reel-campus.mp4`, poster: `${A}/poster-heading.jpg`, size: 'tall' },
-  { id: 5, title: 'Event recap motion post — Doon International School', category: 'Reels', type: 'video', src: `${A}/reel-doon-square.mp4`, poster: `${A}/poster-square.jpg`, size: 'square' },
-  { id: 6, title: 'Cinematic logo outro — brand end-card animation', category: 'Reels', type: 'video', src: `${A}/reel-endcard.mp4`, poster: `${A}/poster-endcard-960.jpg`, size: 'square' },
+  { id: 1, title: 'Sports Day film: march-past & event highlights', category: 'Reels', type: 'video', src: `${A}/reel-sportsday.mp4`, poster: `${A}/poster-sportsday.jpg`, size: 'tall' },
+  { id: 2, title: 'Navratri dandiya reel, school festive series', category: 'Reels', type: 'video', src: `${A}/reel-festive.mp4`, poster: `${A}/poster-festive.jpg`, size: 'tall' },
+  { id: 3, title: 'Admissions Open: animated announcement reel', category: 'Reels', type: 'video', src: `${A}/reel-admissions.mp4`, poster: `${A}/poster-final.jpg`, size: 'tall' },
+  { id: 4, title: 'Campus life reel, kindergarten activity day', category: 'Reels', type: 'video', src: `${A}/reel-campus.mp4`, poster: `${A}/poster-heading.jpg`, size: 'tall' },
+  { id: 5, title: 'Event recap motion post, Doon International School', category: 'Reels', type: 'video', src: `${A}/reel-doon-square.mp4`, poster: `${A}/poster-square.jpg`, size: 'square' },
+  { id: 6, title: 'Cinematic logo outro, brand end-card animation', category: 'Reels', type: 'video', src: `${A}/reel-endcard.mp4`, poster: `${A}/poster-endcard-960.jpg`, size: 'square' },
   // Static designs
-  { id: 7, title: 'Dandiya Night — festive event invitation', category: 'Static Designs', type: 'image', base: `${A}/dandiya-invite`, size: 'tall' },
-  { id: 8, title: 'Class X results — congratulations post', category: 'Static Designs', type: 'image', base: `${A}/class-x-results`, size: 'square' },
-  { id: 9, title: 'Admissions campaign story — Narayana e-Techno School', category: 'Static Designs', type: 'image', base: `${A}/narayana-admissions`, size: 'tall' },
-  { id: 10, title: 'Article promo post — SPARC, Hansraj College', category: 'Static Designs', type: 'image', base: `${A}/sparc-actuarial`, size: 'square' },
-  { id: 11, title: "Mothers' Day celebration — invitation creative", category: 'Static Designs', type: 'image', base: `${A}/mothers-day`, size: 'tall' },
-  { id: 12, title: 'Dandiya Night glimpses — Instagram story', category: 'Static Designs', type: 'image', base: `${A}/dandiya-glimpses`, size: 'tall' },
-  { id: 13, title: "Teachers' Day invite — Doon International School", category: 'Static Designs', type: 'image', base: `${A}/teachers-day`, size: 'square' },
+  { id: 7, title: 'Dandiya Night: festive event invitation', category: 'Static Designs', type: 'image', base: `${A}/dandiya-invite`, size: 'tall' },
+  { id: 8, title: 'Class X results: congratulations post', category: 'Static Designs', type: 'image', base: `${A}/class-x-results`, size: 'square' },
+  { id: 9, title: 'Admissions campaign story, Narayana e-Techno School', category: 'Static Designs', type: 'image', base: `${A}/narayana-admissions`, size: 'tall' },
+  { id: 10, title: 'Article promo post, SPARC, Hansraj College', category: 'Static Designs', type: 'image', base: `${A}/sparc-actuarial`, size: 'square' },
+  { id: 11, title: "Mothers' Day celebration, invitation creative", category: 'Static Designs', type: 'image', base: `${A}/mothers-day`, size: 'tall' },
+  { id: 12, title: 'Dandiya Night glimpses, Instagram story', category: 'Static Designs', type: 'image', base: `${A}/dandiya-glimpses`, size: 'tall' },
+  { id: 13, title: "Teachers' Day invite, Doon International School", category: 'Static Designs', type: 'image', base: `${A}/teachers-day`, size: 'square' },
   // Presentation designs
-  { id: 14, title: 'Zepto retention strategy — marketing case deck', category: 'Presentation Designs', type: 'pdf', base: `${A}/deck-quirko`, href: `${A}/deck-zepto-marketing.pdf`, size: 'wide' },
-  { id: 15, title: 'SafeStatement pitch deck — Eclipse 6.0 hackathon', category: 'Presentation Designs', type: 'pdf', base: `${A}/deck-wizards`, href: `${A}/deck-safestatement.pdf`, size: 'wide' },
+  { id: 14, title: 'Zepto retention strategy: marketing case deck', category: 'Presentation Designs', type: 'pdf', base: `${A}/deck-quirko`, href: `${A}/deck-zepto-marketing.pdf`, size: 'wide' },
+  { id: 15, title: 'SafeStatement pitch deck, Eclipse 6.0 hackathon', category: 'Presentation Designs', type: 'pdf', base: `${A}/deck-wizards`, href: `${A}/deck-safestatement.pdf`, size: 'wide' },
 ]
 
 /* Tabs derive from real content, so a category with no assets

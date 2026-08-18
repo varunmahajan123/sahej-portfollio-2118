@@ -5,7 +5,7 @@ import { viewportOnce } from '../lib/motion'
 const services = [
   {
     title: 'Reels & video content',
-    body: 'Short-form video built to hold attention — concept, edit, captions, and a hook that earns the first three seconds.',
+    body: 'Short-form video built to hold attention. Concept, edit, captions, and a hook that earns the first three seconds.',
   },
   {
     title: 'Static social creatives',
@@ -17,7 +17,7 @@ const services = [
   },
   {
     title: 'Presentation design',
-    body: 'Pitch decks, sales decks, and reports that make the room lean in — clear story, clean slides.',
+    body: 'Pitch decks, sales decks, and reports that make the room lean in. Clear story, clean slides.',
   },
 ]
 
@@ -31,7 +31,7 @@ export default function Services() {
             as="h2"
             className="font-display text-3xl font-medium leading-tight tracking-headline sm:text-5xl"
           >
-            Anything your business needs designed —{' '}
+            Anything your business needs designed,{' '}
             <em className="italic text-lilac">made by one person</em> who gets the
             whole picture.
           </WordReveal>

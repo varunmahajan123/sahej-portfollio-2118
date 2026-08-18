@@ -115,7 +115,7 @@ export default function Hero({ ready }) {
               className="mt-7 max-w-md text-lg leading-relaxed text-parchment-dim"
             >
               I create reels, social creatives, websites, and presentations for
-              startups, companies, and professionals — strategy first, designed to
+              startups, companies, and professionals. Strategy first, designed to
               convert.
             </p>
 
@@ -139,7 +139,7 @@ export default function Hero({ ready }) {
               {portrait}
             </div>
             <figcaption className="mt-3 pl-1 text-xs text-parchment-faint">
-              Sahej Kaur — New Delhi
+              Sahej Kaur, New Delhi
             </figcaption>
           </figure>
         </div>
@@ -168,7 +168,7 @@ export default function Hero({ ready }) {
           <div data-hero-fade className="mt-6 flex items-start gap-4 sm:gap-6">
             <p className="flex-1 text-base leading-relaxed text-parchment-dim sm:text-lg">
               I create reels, social creatives, websites, and presentations for
-              startups, companies, and professionals — strategy first, designed to
+              startups, companies, and professionals. Strategy first, designed to
               convert.
             </p>
 

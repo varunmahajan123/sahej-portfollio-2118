@@ -12,7 +12,7 @@ export default function About() {
             className="font-display text-2xl font-medium leading-snug tracking-headline text-parchment sm:text-3xl"
           >
             Most designers make things look good. Most marketers know what
-            converts. I do both — so every reel, post, page, and deck is built
+            converts. I do both, so every reel, post, page, and deck is built
             to <em className="italic text-lilac">perform</em>, not just to be
             pretty.
           </WordReveal>
@@ -21,8 +21,8 @@ export default function About() {
             className="mt-6 max-w-xl text-base leading-relaxed text-parchment-dim"
           >
             Based in New Delhi, I work with startups, companies, and
-            professionals who want their digital presence handled end to end —
-            one point of contact, strategy through final file.
+            professionals who want their digital presence handled end to end.
+            One point of contact, strategy through final file.
           </FadeUp>
         </div>
       </div>
